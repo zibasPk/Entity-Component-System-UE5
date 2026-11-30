@@ -29,6 +29,7 @@ add_executable(ecs_tests
     entity_manager_test.cpp
     component_pool_test.cpp
     view_test.cpp
+    scheduler_test.cpp
 )
 
 target_link_libraries(ecs_tests PRIVATE

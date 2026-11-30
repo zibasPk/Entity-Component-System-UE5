@@ -11,6 +11,7 @@ add_library(ecs STATIC
     src/entity_manager.cpp
     src/sparse_set.cpp
     src/registry.cpp
+    src/scheduler.cpp
 )
 
 target_include_directories(ecs PUBLIC

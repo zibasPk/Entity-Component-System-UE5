@@ -1,13 +1,18 @@
 #pragma once
 #include <vector>
 #include <memory>
-#include <ecs/registry.hpp>
 #include <ecs/system_base.hpp>
+#include <concepts> 
+#include <utility>
 
 namespace ecs {
+
+    class Registry;
+
     class Scheduler {
     public:
         template <typename T, typename... Args>
+            requires std::derived_from<T, ISystem>
         T& add_system(Args&&... args);
 
         void update(Registry& registry, float delta_seconds);
@@ -15,4 +20,16 @@ namespace ecs {
     private:
         std::vector<std::unique_ptr<ISystem>> systems_;
     };
+    
+    template <typename T, typename... Args>
+            requires std::derived_from<T, ISystem>
+    inline T &Scheduler::add_system(Args &&...args)
+    {
+        auto system = std::make_unique<T>(std::forward<Args>(args)...);
+        T& ref = *system;
+
+        systems_.push_back(std::move(system));
+
+        return ref;
+    }
 }
