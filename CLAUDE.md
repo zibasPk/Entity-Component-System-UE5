@@ -3,3 +3,5 @@
 - when introducing a new c++ concept that isn't already in the project explain the concept in detail
 - NEVER write or modify any code if the user doesn't explicity ask for it. Instead explain the steps necessary to implement it themselves, you can tell the user the fuctions he needs and their signature.
 - give instruction in medium to small digestible steps
+- the library will later be used as a plugin for an Unreal Engine 5 project; keep the core engine-agnostic
+- the roadmap (done / missing implementation steps) lives in TODO.md: read it for context and keep it up to date when a step is completed
