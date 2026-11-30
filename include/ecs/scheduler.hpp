@@ -11,6 +11,12 @@ namespace ecs {
 
     class Scheduler {
     public:
+        Scheduler() = default;
+        Scheduler(const Scheduler&) = delete;
+        Scheduler& operator=(const Scheduler&) = delete;
+        Scheduler(Scheduler&&) noexcept = default;
+        Scheduler& operator=(Scheduler&&) noexcept = default;
+
         template <typename T, typename... Args>
             requires std::derived_from<T, ISystem>
         T& add_system(Args&&... args);
@@ -32,4 +38,5 @@ namespace ecs {
 
         return ref;
     }
+
 }
