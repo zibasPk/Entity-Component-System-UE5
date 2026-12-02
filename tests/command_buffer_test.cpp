@@ -13,10 +13,17 @@ using ::testing::UnorderedElementsAre;
 // Named namespace, not anonymous: component_type_id() hashes the type name,
 // and every anonymous namespace prints the same way (see scheduler_test.cpp).
 namespace command_buffer_test {
-struct Position { float x = 0.0f; float y = 0.0f; };
-struct Health   { int value = 0; };
-struct MoveOnly { std::unique_ptr<int> value; };
-}  // namespace command_buffer_test
+struct Position {
+    float x = 0.0f;
+    float y = 0.0f;
+};
+struct Health {
+    int value = 0;
+};
+struct MoveOnly {
+    std::unique_ptr<int> value;
+};
+} // namespace command_buffer_test
 
 namespace {
 
@@ -32,17 +39,18 @@ protected:
     ecs::CommandBuffer buffer_;
 };
 
-}  // namespace
-
+} // namespace
 
 // ------------------------------------------------------------------ recording
 
-TEST_F(CommandBufferTest, NewBufferIsEmpty) {
+TEST_F(CommandBufferTest, NewBufferIsEmpty)
+{
     EXPECT_TRUE(buffer_.empty());
     EXPECT_EQ(buffer_.size(), 0u);
 }
 
-TEST_F(CommandBufferTest, RecordingDoesNotChangeTheRegistry) {
+TEST_F(CommandBufferTest, RecordingDoesNotChangeTheRegistry)
+{
     const ecs::Entity entity = registry_.create_entity();
     ASSERT_NE(registry_.add_component<Position>(entity), nullptr);
 
@@ -57,10 +65,10 @@ TEST_F(CommandBufferTest, RecordingDoesNotChangeTheRegistry) {
     EXPECT_FALSE(registry_.has_component<Health>(entity));
 }
 
-
 // -------------------------------------------------------------- each command
 
-TEST_F(CommandBufferTest, ApplyAddsComponentBuiltFromArguments) {
+TEST_F(CommandBufferTest, ApplyAddsComponentBuiltFromArguments)
+{
     const ecs::Entity entity = registry_.create_entity();
 
     buffer_.add_component<Position>(entity, 1.0f, 2.0f);
@@ -72,7 +80,8 @@ TEST_F(CommandBufferTest, ApplyAddsComponentBuiltFromArguments) {
     EXPECT_EQ(position->y, 2.0f);
 }
 
-TEST_F(CommandBufferTest, ApplyAddsDefaultConstructedComponentWithoutArguments) {
+TEST_F(CommandBufferTest, ApplyAddsDefaultConstructedComponentWithoutArguments)
+{
     const ecs::Entity entity = registry_.create_entity();
 
     buffer_.add_component<Health>(entity);
@@ -83,7 +92,8 @@ TEST_F(CommandBufferTest, ApplyAddsDefaultConstructedComponentWithoutArguments) 
     EXPECT_EQ(health->value, 0);
 }
 
-TEST_F(CommandBufferTest, ApplyRemovesComponent) {
+TEST_F(CommandBufferTest, ApplyRemovesComponent)
+{
     const ecs::Entity entity = registry_.create_entity();
     ASSERT_NE(registry_.add_component<Position>(entity), nullptr);
 
@@ -94,7 +104,8 @@ TEST_F(CommandBufferTest, ApplyRemovesComponent) {
     EXPECT_FALSE(registry_.has_component<Position>(entity));
 }
 
-TEST_F(CommandBufferTest, ApplyDestroysEntity) {
+TEST_F(CommandBufferTest, ApplyDestroysEntity)
+{
     const ecs::Entity entity = registry_.create_entity();
     ASSERT_NE(registry_.add_component<Position>(entity), nullptr);
 
@@ -105,7 +116,8 @@ TEST_F(CommandBufferTest, ApplyDestroysEntity) {
     EXPECT_TRUE(registry_.view<Position>().empty());
 }
 
-TEST_F(CommandBufferTest, MoveOnlyComponentIsMovedIntoTheRegistry) {
+TEST_F(CommandBufferTest, MoveOnlyComponentIsMovedIntoTheRegistry)
+{
     const ecs::Entity entity = registry_.create_entity();
 
     buffer_.add_component<MoveOnly>(entity, std::make_unique<int>(7));
@@ -119,7 +131,8 @@ TEST_F(CommandBufferTest, MoveOnlyComponentIsMovedIntoTheRegistry) {
 
 // The component is built when recorded, so changing the argument afterwards
 // (or letting it go out of scope) doesn't affect what gets added.
-TEST_F(CommandBufferTest, AddComponentCopiesArgumentsWhenRecorded) {
+TEST_F(CommandBufferTest, AddComponentCopiesArgumentsWhenRecorded)
+{
     const ecs::Entity entity = registry_.create_entity();
     Health health{5};
 
@@ -132,10 +145,10 @@ TEST_F(CommandBufferTest, AddComponentCopiesArgumentsWhenRecorded) {
     EXPECT_EQ(stored->value, 5);
 }
 
-
 // ---------------------------------------------------------------------- apply
 
-TEST_F(CommandBufferTest, ApplyOnEmptyBufferDoesNothing) {
+TEST_F(CommandBufferTest, ApplyOnEmptyBufferDoesNothing)
+{
     const ecs::Entity entity = registry_.create_entity();
 
     buffer_.apply(registry_);
@@ -144,7 +157,8 @@ TEST_F(CommandBufferTest, ApplyOnEmptyBufferDoesNothing) {
     EXPECT_TRUE(buffer_.empty());
 }
 
-TEST_F(CommandBufferTest, ApplyEmptiesTheBuffer) {
+TEST_F(CommandBufferTest, ApplyEmptiesTheBuffer)
+{
     const ecs::Entity entity = registry_.create_entity();
     buffer_.add_component<Health>(entity, 1);
     buffer_.destroy_entity(entity);
@@ -155,7 +169,8 @@ TEST_F(CommandBufferTest, ApplyEmptiesTheBuffer) {
     EXPECT_EQ(buffer_.size(), 0u);
 }
 
-TEST_F(CommandBufferTest, BufferCanBeReusedAfterApply) {
+TEST_F(CommandBufferTest, BufferCanBeReusedAfterApply)
+{
     const ecs::Entity first = registry_.create_entity();
     const ecs::Entity second = registry_.create_entity();
 
@@ -169,10 +184,10 @@ TEST_F(CommandBufferTest, BufferCanBeReusedAfterApply) {
     EXPECT_TRUE(buffer_.empty());
 }
 
-
 // ---------------------------------------------------------------------- order
 
-TEST_F(CommandBufferTest, AddThenRemoveLeavesNoComponent) {
+TEST_F(CommandBufferTest, AddThenRemoveLeavesNoComponent)
+{
     const ecs::Entity entity = registry_.create_entity();
 
     buffer_.add_component<Health>(entity, 1);
@@ -182,7 +197,8 @@ TEST_F(CommandBufferTest, AddThenRemoveLeavesNoComponent) {
     EXPECT_FALSE(registry_.has_component<Health>(entity));
 }
 
-TEST_F(CommandBufferTest, RemoveThenAddReplacesTheComponent) {
+TEST_F(CommandBufferTest, RemoveThenAddReplacesTheComponent)
+{
     const ecs::Entity entity = registry_.create_entity();
     ASSERT_NE(registry_.add_component<Health>(entity, 1), nullptr);
 
@@ -195,7 +211,8 @@ TEST_F(CommandBufferTest, RemoveThenAddReplacesTheComponent) {
     EXPECT_EQ(health->value, 2);
 }
 
-TEST_F(CommandBufferTest, AddThenDestroyLeavesEntityDead) {
+TEST_F(CommandBufferTest, AddThenDestroyLeavesEntityDead)
+{
     const ecs::Entity entity = registry_.create_entity();
 
     buffer_.add_component<Health>(entity, 1);
@@ -205,11 +222,11 @@ TEST_F(CommandBufferTest, AddThenDestroyLeavesEntityDead) {
     EXPECT_FALSE(registry_.is_alive(entity));
     EXPECT_TRUE(registry_.view<Health>().empty());
 }
-
 
 // --------------------------------------------------------- silent no-ops
 
-TEST_F(CommandBufferTest, AddAfterDestroyIsANoOp) {
+TEST_F(CommandBufferTest, AddAfterDestroyIsANoOp)
+{
     const ecs::Entity entity = registry_.create_entity();
 
     buffer_.destroy_entity(entity);
@@ -220,7 +237,8 @@ TEST_F(CommandBufferTest, AddAfterDestroyIsANoOp) {
     EXPECT_TRUE(registry_.view<Health>().empty());
 }
 
-TEST_F(CommandBufferTest, AddingAnExistingComponentKeepsTheOriginal) {
+TEST_F(CommandBufferTest, AddingAnExistingComponentKeepsTheOriginal)
+{
     const ecs::Entity entity = registry_.create_entity();
     ASSERT_NE(registry_.add_component<Health>(entity, 1), nullptr);
 
@@ -232,7 +250,8 @@ TEST_F(CommandBufferTest, AddingAnExistingComponentKeepsTheOriginal) {
     EXPECT_EQ(health->value, 1);
 }
 
-TEST_F(CommandBufferTest, DestroyingTwiceIsANoOp) {
+TEST_F(CommandBufferTest, DestroyingTwiceIsANoOp)
+{
     const ecs::Entity entity = registry_.create_entity();
 
     buffer_.destroy_entity(entity);
@@ -244,7 +263,8 @@ TEST_F(CommandBufferTest, DestroyingTwiceIsANoOp) {
 
 // The old handle's index gets reused by a new entity before apply runs. The
 // generation check must stop the command from touching the new entity.
-TEST_F(CommandBufferTest, CommandsForStaleHandlesDoNotAffectReusedIndex) {
+TEST_F(CommandBufferTest, CommandsForStaleHandlesDoNotAffectReusedIndex)
+{
     const ecs::Entity old_entity = registry_.create_entity();
     buffer_.add_component<Health>(old_entity, 1);
     buffer_.destroy_entity(old_entity);
@@ -259,13 +279,13 @@ TEST_F(CommandBufferTest, CommandsForStaleHandlesDoNotAffectReusedIndex) {
     EXPECT_FALSE(registry_.has_component<Health>(new_entity));
 }
 
-
 // --------------------------------------------- structural changes during each
 
 // The case the buffer exists for: inside each(), destroying a *different*
 // entity and adding a viewed component to new entities. Done directly, both
 // break the View::each rules; recorded, they are applied after the loop.
-TEST_F(CommandBufferTest, StructuralChangesRecordedDuringEachAreAppliedAfterwards) {
+TEST_F(CommandBufferTest, StructuralChangesRecordedDuringEachAreAppliedAfterwards)
+{
     const ecs::Entity a = registry_.create_entity();
     const ecs::Entity b = registry_.create_entity();
     const ecs::Entity c = registry_.create_entity();

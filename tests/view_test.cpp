@@ -12,9 +12,18 @@ using ::testing::UnorderedElementsAre;
 
 namespace {
 
-struct Position { float x = 0.0f; float y = 0.0f; };
-struct Velocity { float dx = 0.0f; float dy = 0.0f; };
-struct Health   { float max = 0.0f; float current = 0.0f; };
+struct Position {
+    float x = 0.0f;
+    float y = 0.0f;
+};
+struct Velocity {
+    float dx = 0.0f;
+    float dy = 0.0f;
+};
+struct Health {
+    float max = 0.0f;
+    float current = 0.0f;
+};
 
 // Registry is neither copyable nor movable, so it lives as a fixture member;
 // every TEST_F gets a fresh one.
@@ -26,7 +35,8 @@ protected:
 
     // Collects every entity a View<Ts...> visits, in visit order.
     template <typename... Ts>
-    std::vector<ecs::Entity> visited_by(ecs::View<Ts...> view) {
+    std::vector<ecs::Entity> visited_by(ecs::View<Ts...> view)
+    {
         std::vector<ecs::Entity> visited;
         view.each([&visited](ecs::Entity entity, Ts&...) { visited.push_back(entity); });
         return visited;
@@ -35,12 +45,12 @@ protected:
     ecs::Registry registry_;
 };
 
-}  // namespace
-
+} // namespace
 
 // ------------------------------------------------------------- empty / missing
 
-TEST_F(ViewTest, EmptyWhenComponentNeverRegistered) {
+TEST_F(ViewTest, EmptyWhenComponentNeverRegistered)
+{
     auto view = registry_.view<Position>();
 
     EXPECT_TRUE(view.empty());
@@ -52,7 +62,8 @@ TEST_F(ViewTest, EmptyWhenComponentNeverRegistered) {
     EXPECT_FALSE(called);
 }
 
-TEST_F(ViewTest, EmptyWhenComponentRegisteredButUnused) {
+TEST_F(ViewTest, EmptyWhenComponentRegisteredButUnused)
+{
     ASSERT_TRUE(registry_.register_component<Position>().has_value());
 
     auto view = registry_.view<Position>();
@@ -61,7 +72,8 @@ TEST_F(ViewTest, EmptyWhenComponentRegisteredButUnused) {
     EXPECT_THAT(visited_by(view), IsEmpty());
 }
 
-TEST_F(ViewTest, EmptyWhenOneOfTheComponentsWasNeverRegistered) {
+TEST_F(ViewTest, EmptyWhenOneOfTheComponentsWasNeverRegistered)
+{
     const ecs::Entity entity = make_entity();
     registry_.add_component<Position>(entity, 1.0f, 2.0f);
     // Velocity is never added, so its pool is nullptr inside the view.
@@ -72,10 +84,10 @@ TEST_F(ViewTest, EmptyWhenOneOfTheComponentsWasNeverRegistered) {
     EXPECT_THAT(visited_by(view), IsEmpty());
 }
 
-
 // ------------------------------------------------------------ single component
 
-TEST_F(ViewTest, SingleComponentVisitsEveryOwner) {
+TEST_F(ViewTest, SingleComponentVisitsEveryOwner)
+{
     const ecs::Entity e1 = make_entity();
     const ecs::Entity e2 = make_entity();
     const ecs::Entity e3 = make_entity();
@@ -91,8 +103,9 @@ TEST_F(ViewTest, SingleComponentVisitsEveryOwner) {
     EXPECT_THAT(visited_by(view), UnorderedElementsAre(e1, e2, e3));
 }
 
-TEST_F(ViewTest, SingleComponentSkipsEntitiesWithoutIt) {
-    const ecs::Entity with    = make_entity();
+TEST_F(ViewTest, SingleComponentSkipsEntitiesWithoutIt)
+{
+    const ecs::Entity with = make_entity();
     const ecs::Entity without = make_entity();
 
     registry_.add_component<Position>(with, 1.0f, 1.0f);
@@ -101,12 +114,12 @@ TEST_F(ViewTest, SingleComponentSkipsEntitiesWithoutIt) {
     EXPECT_THAT(visited_by(registry_.view<Position>()), UnorderedElementsAre(with));
 }
 
-
 // ------------------------------------------------------------- multi component
 
-TEST_F(ViewTest, MultiComponentVisitsOnlyTheIntersection) {
-    const ecs::Entity both_a        = make_entity();
-    const ecs::Entity both_b        = make_entity();
+TEST_F(ViewTest, MultiComponentVisitsOnlyTheIntersection)
+{
+    const ecs::Entity both_a = make_entity();
+    const ecs::Entity both_b = make_entity();
     const ecs::Entity only_position = make_entity();
     const ecs::Entity only_velocity = make_entity();
 
@@ -121,8 +134,9 @@ TEST_F(ViewTest, MultiComponentVisitsOnlyTheIntersection) {
                 UnorderedElementsAre(both_a, both_b));
 }
 
-TEST_F(ViewTest, TemplateArgumentOrderDoesNotChangeTheResult) {
-    const ecs::Entity both          = make_entity();
+TEST_F(ViewTest, TemplateArgumentOrderDoesNotChangeTheResult)
+{
+    const ecs::Entity both = make_entity();
     const ecs::Entity only_position = make_entity();
 
     registry_.add_component<Position>(both, 1.0f, 1.0f);
@@ -133,9 +147,10 @@ TEST_F(ViewTest, TemplateArgumentOrderDoesNotChangeTheResult) {
     EXPECT_THAT(visited_by(registry_.view<Velocity, Position>()), UnorderedElementsAre(both));
 }
 
-TEST_F(ViewTest, ThreeComponentIntersection) {
+TEST_F(ViewTest, ThreeComponentIntersection)
+{
     const ecs::Entity all_three = make_entity();
-    const ecs::Entity two_only  = make_entity();
+    const ecs::Entity two_only = make_entity();
 
     registry_.add_component<Position>(all_three, 1.0f, 1.0f);
     registry_.add_component<Velocity>(all_three, 1.0f, 1.0f);
@@ -147,12 +162,12 @@ TEST_F(ViewTest, ThreeComponentIntersection) {
                 UnorderedElementsAre(all_three));
 }
 
-
 // ------------------------------------------------------------------ size_hint
 
 // size_hint is the size of the smallest pool: an upper bound on how many
 // entities each() visits, not an exact count.
-TEST_F(ViewTest, SizeHintIsTheSmallestPoolSize) {
+TEST_F(ViewTest, SizeHintIsTheSmallestPoolSize)
+{
     const ecs::Entity e1 = make_entity();
     const ecs::Entity e2 = make_entity();
     const ecs::Entity e3 = make_entity();
@@ -167,7 +182,8 @@ TEST_F(ViewTest, SizeHintIsTheSmallestPoolSize) {
     EXPECT_EQ((registry_.view<Position, Velocity>().size_hint()), 1u);
 }
 
-TEST_F(ViewTest, SizeHintCanExceedTheVisitedCount) {
+TEST_F(ViewTest, SizeHintCanExceedTheVisitedCount)
+{
     const ecs::Entity e1 = make_entity();
     const ecs::Entity e2 = make_entity();
 
@@ -178,14 +194,14 @@ TEST_F(ViewTest, SizeHintCanExceedTheVisitedCount) {
     auto view = registry_.view<Position, Velocity>();
 
     EXPECT_EQ(view.size_hint(), 1u);
-    EXPECT_FALSE(view.empty());  // empty() only means "some pool is empty"
+    EXPECT_FALSE(view.empty()); // empty() only means "some pool is empty"
     EXPECT_THAT(visited_by(view), IsEmpty());
 }
 
-
 // -------------------------------------------------------- component arguments
 
-TEST_F(ViewTest, CallbackReceivesTheVisitedEntitysComponents) {
+TEST_F(ViewTest, CallbackReceivesTheVisitedEntitysComponents)
+{
     const ecs::Entity e1 = make_entity();
     const ecs::Entity e2 = make_entity();
 
@@ -207,7 +223,8 @@ TEST_F(ViewTest, CallbackReceivesTheVisitedEntitysComponents) {
     EXPECT_EQ(visits, 2u);
 }
 
-TEST_F(ViewTest, ComponentsMatchEvenWhenPoolsAreOrderedDifferently) {
+TEST_F(ViewTest, ComponentsMatchEvenWhenPoolsAreOrderedDifferently)
+{
     const ecs::Entity e1 = make_entity();
     const ecs::Entity e2 = make_entity();
 
@@ -230,7 +247,8 @@ TEST_F(ViewTest, ComponentsMatchEvenWhenPoolsAreOrderedDifferently) {
         });
 }
 
-TEST_F(ViewTest, WritesThroughReferencesArePersisted) {
+TEST_F(ViewTest, WritesThroughReferencesArePersisted)
+{
     const ecs::Entity entity = make_entity();
     registry_.add_component<Position>(entity, 0.0f, 0.0f);
     registry_.add_component<Velocity>(entity, 1.5f, -2.0f);
@@ -247,11 +265,11 @@ TEST_F(ViewTest, WritesThroughReferencesArePersisted) {
     EXPECT_FLOAT_EQ(position->y, -2.0f);
 }
 
-
 // ---------------------------------------------------- structural changes after
 
-TEST_F(ViewTest, SkipsEntityAfterComponentRemoved) {
-    const ecs::Entity kept    = make_entity();
+TEST_F(ViewTest, SkipsEntityAfterComponentRemoved)
+{
+    const ecs::Entity kept = make_entity();
     const ecs::Entity removed = make_entity();
 
     registry_.add_component<Position>(kept, 1.0f, 1.0f);
@@ -264,8 +282,9 @@ TEST_F(ViewTest, SkipsEntityAfterComponentRemoved) {
     EXPECT_THAT(visited_by(registry_.view<Position, Velocity>()), UnorderedElementsAre(kept));
 }
 
-TEST_F(ViewTest, SkipsDestroyedEntity) {
-    const ecs::Entity kept      = make_entity();
+TEST_F(ViewTest, SkipsDestroyedEntity)
+{
+    const ecs::Entity kept = make_entity();
     const ecs::Entity destroyed = make_entity();
 
     registry_.add_component<Position>(kept, 1.0f, 1.0f);
@@ -276,7 +295,8 @@ TEST_F(ViewTest, SkipsDestroyedEntity) {
     EXPECT_THAT(visited_by(registry_.view<Position>()), UnorderedElementsAre(kept));
 }
 
-TEST_F(ViewTest, RecycledIndexIsNotConfusedWithTheDestroyedEntity) {
+TEST_F(ViewTest, RecycledIndexIsNotConfusedWithTheDestroyedEntity)
+{
     const ecs::Entity old_entity = make_entity();
     registry_.add_component<Position>(old_entity, 1.0f, 1.0f);
     ASSERT_TRUE(registry_.destroy_entity(old_entity));

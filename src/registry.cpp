@@ -18,7 +18,7 @@ bool Registry::destroy_entity(Entity entity)
     for (auto& record : component_pools_) {
         record.pool->erase(entity);
     }
-    
+
     return true;
 }
 
@@ -32,11 +32,11 @@ std::optional<ComponentIndex> Registry::find_index(ComponentTypeId id) const noe
     std::optional<ComponentIndex> index = std::nullopt;
     for (std::size_t i = 0; i < component_pools_.size(); ++i) {
         auto& record = component_pools_[i];
-        if (record.type_id == id){
-            index = static_cast<ComponentIndex>(i); 
+        if (record.type_id == id) {
+            index = static_cast<ComponentIndex>(i);
             break;
         }
     }
     return index;
 }
-}
+} // namespace ecs

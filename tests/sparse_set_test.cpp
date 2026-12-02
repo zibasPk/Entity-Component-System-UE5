@@ -1,13 +1,14 @@
-#include <gtest/gtest.h>
-
 #include "ecs/constants.hpp"
 #include "ecs/sparse_set.hpp"
 #include "ecs/types.hpp"
 
+#include <gtest/gtest.h>
+
 namespace {
 
 ecs::Entity make_entity(ecs::EntityIndex index,
-                        ecs::Generation generation = ecs::kFirstValidGeneration) {
+                        ecs::Generation generation = ecs::kFirstValidGeneration)
+{
     return ecs::Entity{index, generation};
 }
 
@@ -19,16 +20,17 @@ protected:
     ecs::SparseSet set_;
 };
 
-}  // namespace
+} // namespace
 
-
-TEST_F(SparseSetTest, NewSetIsEmpty) {
+TEST_F(SparseSetTest, NewSetIsEmpty)
+{
     EXPECT_TRUE(set_.is_empty());
     EXPECT_EQ(set_.size(), 0u);
     EXPECT_FALSE(set_.index_of(make_entity(0)).has_value());
 }
 
-TEST_F(SparseSetTest, InsertStoresEntityAtNextDenseSlot) {
+TEST_F(SparseSetTest, InsertStoresEntityAtNextDenseSlot)
+{
     EXPECT_TRUE(set_.insert(make_entity(7)));
     EXPECT_TRUE(set_.insert(make_entity(3)));
 
@@ -42,19 +44,21 @@ TEST_F(SparseSetTest, InsertStoresEntityAtNextDenseSlot) {
     EXPECT_EQ(*set_.index_of(make_entity(3)), 1u);
 }
 
-TEST_F(SparseSetTest, InsertRejectsInvalidHandles) {
-    EXPECT_FALSE(set_.insert(ecs::Entity{}));  // default handle: both fields invalid
+TEST_F(SparseSetTest, InsertRejectsInvalidHandles)
+{
+    EXPECT_FALSE(set_.insert(ecs::Entity{})); // default handle: both fields invalid
     EXPECT_FALSE(set_.insert(make_entity(ecs::kInvalidIndex)));
     EXPECT_FALSE(set_.insert(make_entity(5, ecs::kInvalidGeneration)));
 
     EXPECT_EQ(set_.size(), 0u);
 }
 
-TEST_F(SparseSetTest, InsertRejectsIndexAtOrAboveMaxEntities) {
+TEST_F(SparseSetTest, InsertRejectsIndexAtOrAboveMaxEntities)
+{
     EXPECT_FALSE(set_.insert(make_entity(ecs::kMaxEntities)));
     EXPECT_FALSE(set_.insert(make_entity(ecs::kMaxEntities + 1)));
 
-    EXPECT_TRUE(set_.insert(make_entity(ecs::kMaxEntities - 1)));  // last valid slot
+    EXPECT_TRUE(set_.insert(make_entity(ecs::kMaxEntities - 1))); // last valid slot
     EXPECT_EQ(set_.size(), 1u);
 }
 
@@ -64,17 +68,19 @@ TEST_F(SparseSetTest, InsertRejectsIndexAtOrAboveMaxEntities) {
 // full handle. If this check ever became generation-aware, a stale handle could
 // claim a second dense slot for an index that already owns one and desync the
 // set from its parallel component vector.
-TEST_F(SparseSetTest, InsertRejectsOccupiedIndexRegardlessOfGeneration) {
+TEST_F(SparseSetTest, InsertRejectsOccupiedIndexRegardlessOfGeneration)
+{
     ASSERT_TRUE(set_.insert(make_entity(5, 1)));
 
-    EXPECT_FALSE(set_.insert(make_entity(5, 1)));  // same handle
-    EXPECT_FALSE(set_.insert(make_entity(5, 2)));  // same index, newer generation
+    EXPECT_FALSE(set_.insert(make_entity(5, 1))); // same handle
+    EXPECT_FALSE(set_.insert(make_entity(5, 2))); // same index, newer generation
     EXPECT_EQ(set_.size(), 1u);
 }
 
 // The generation half of the handle is what makes stale references safe: the
 // index is in bounds and occupied, but it belongs to a different entity.
-TEST_F(SparseSetTest, IndexOfRejectsStaleGeneration) {
+TEST_F(SparseSetTest, IndexOfRejectsStaleGeneration)
+{
     ASSERT_TRUE(set_.insert(make_entity(5, 1)));
 
     EXPECT_TRUE(set_.index_of(make_entity(5, 1)).has_value());
@@ -82,9 +88,10 @@ TEST_F(SparseSetTest, IndexOfRejectsStaleGeneration) {
     EXPECT_FALSE(set_.index_of(make_entity(5, ecs::kInvalidGeneration)).has_value());
 }
 
-TEST_F(SparseSetTest, IsValidSparseTracksOccupancyByIndexAlone) {
+TEST_F(SparseSetTest, IsValidSparseTracksOccupancyByIndexAlone)
+{
     EXPECT_FALSE(set_.is_valid_sparse(5));
-    EXPECT_FALSE(set_.is_valid_sparse(ecs::kMaxEntities));  // out of sparse bounds
+    EXPECT_FALSE(set_.is_valid_sparse(ecs::kMaxEntities)); // out of sparse bounds
 
     ASSERT_TRUE(set_.insert(make_entity(5)));
     EXPECT_TRUE(set_.is_valid_sparse(5));
@@ -93,12 +100,13 @@ TEST_F(SparseSetTest, IsValidSparseTracksOccupancyByIndexAlone) {
     EXPECT_FALSE(set_.is_valid_sparse(5));
 }
 
-TEST_F(SparseSetTest, EraseLastElementNeedsNoRemap) {
+TEST_F(SparseSetTest, EraseLastElementNeedsNoRemap)
+{
     ASSERT_TRUE(set_.insert(make_entity(0)));
     ASSERT_TRUE(set_.insert(make_entity(1)));
     ASSERT_TRUE(set_.insert(make_entity(2)));
 
-    ASSERT_TRUE(set_.erase(make_entity(2)));  // occupies the last dense slot
+    ASSERT_TRUE(set_.erase(make_entity(2))); // occupies the last dense slot
 
     EXPECT_EQ(set_.size(), 2u);
     EXPECT_EQ(*set_.index_of(make_entity(0)), 0u);
@@ -112,20 +120,22 @@ TEST_F(SparseSetTest, EraseLastElementNeedsNoRemap) {
 // parallel vector, so if this remap is ever wrong the two containers disagree
 // and a surviving entity silently reads another entity's component -- no crash,
 // just wrong data.
-TEST_F(SparseSetTest, EraseMiddleMovesLastEntryIntoTheHole) {
-    ASSERT_TRUE(set_.insert(make_entity(0)));  // dense 0
-    ASSERT_TRUE(set_.insert(make_entity(1)));  // dense 1
-    ASSERT_TRUE(set_.insert(make_entity(2)));  // dense 2
+TEST_F(SparseSetTest, EraseMiddleMovesLastEntryIntoTheHole)
+{
+    ASSERT_TRUE(set_.insert(make_entity(0))); // dense 0
+    ASSERT_TRUE(set_.insert(make_entity(1))); // dense 1
+    ASSERT_TRUE(set_.insert(make_entity(2))); // dense 2
 
     ASSERT_TRUE(set_.erase(make_entity(1)));
 
     EXPECT_EQ(set_.size(), 2u);
     EXPECT_FALSE(set_.index_of(make_entity(1)).has_value());
-    EXPECT_EQ(*set_.index_of(make_entity(0)), 0u);  // untouched
-    EXPECT_EQ(*set_.index_of(make_entity(2)), 1u);  // moved down into the hole
+    EXPECT_EQ(*set_.index_of(make_entity(0)), 0u); // untouched
+    EXPECT_EQ(*set_.index_of(make_entity(2)), 1u); // moved down into the hole
 }
 
-TEST_F(SparseSetTest, EraseFirstMovesLastEntryIntoTheHole) {
+TEST_F(SparseSetTest, EraseFirstMovesLastEntryIntoTheHole)
+{
     ASSERT_TRUE(set_.insert(make_entity(0)));
     ASSERT_TRUE(set_.insert(make_entity(1)));
     ASSERT_TRUE(set_.insert(make_entity(2)));
@@ -138,19 +148,21 @@ TEST_F(SparseSetTest, EraseFirstMovesLastEntryIntoTheHole) {
     EXPECT_EQ(*set_.index_of(make_entity(1)), 1u);
 }
 
-TEST_F(SparseSetTest, EraseReportsFailureWithoutMutating) {
+TEST_F(SparseSetTest, EraseReportsFailureWithoutMutating)
+{
     ASSERT_TRUE(set_.insert(make_entity(5, 1)));
 
-    EXPECT_FALSE(set_.erase(make_entity(9)));                           // never inserted
-    EXPECT_FALSE(set_.erase(make_entity(5, 2)));                        // stale generation
-    EXPECT_FALSE(set_.erase(ecs::Entity{}));                            // invalid handle
-    EXPECT_FALSE(set_.erase(make_entity(ecs::kMaxEntities)));           // out of bounds
+    EXPECT_FALSE(set_.erase(make_entity(9)));                 // never inserted
+    EXPECT_FALSE(set_.erase(make_entity(5, 2)));              // stale generation
+    EXPECT_FALSE(set_.erase(ecs::Entity{}));                  // invalid handle
+    EXPECT_FALSE(set_.erase(make_entity(ecs::kMaxEntities))); // out of bounds
 
     EXPECT_EQ(set_.size(), 1u);
     EXPECT_TRUE(set_.index_of(make_entity(5, 1)).has_value());
 }
 
-TEST_F(SparseSetTest, EraseThenReinsertReusesTheIndex) {
+TEST_F(SparseSetTest, EraseThenReinsertReusesTheIndex)
+{
     ASSERT_TRUE(set_.insert(make_entity(5, 1)));
     ASSERT_TRUE(set_.erase(make_entity(5, 1)));
 
@@ -162,7 +174,8 @@ TEST_F(SparseSetTest, EraseThenReinsertReusesTheIndex) {
     EXPECT_FALSE(set_.index_of(make_entity(5, 1)).has_value());
 }
 
-TEST_F(SparseSetTest, EntitiesExposesTheDenseArrayInOrder) {
+TEST_F(SparseSetTest, EntitiesExposesTheDenseArrayInOrder)
+{
     ASSERT_TRUE(set_.insert(make_entity(7)));
     ASSERT_TRUE(set_.insert(make_entity(3)));
     ASSERT_TRUE(set_.insert(make_entity(9)));

@@ -1,46 +1,48 @@
 #pragma once
-#include <vector>
-#include <memory>
-#include <ecs/system_base.hpp>
 #include <ecs/command_buffer.hpp>
+#include <ecs/system_base.hpp>
+
 #include <concepts>
+#include <memory>
 #include <utility>
+#include <vector>
 
 namespace ecs {
 
-    class Registry;
+class Registry;
 
-    class Scheduler {
-    public:
-        Scheduler() = default;
-        Scheduler(const Scheduler&) = delete;
-        Scheduler& operator=(const Scheduler&) = delete;
-        Scheduler(Scheduler&&) noexcept = default;
-        Scheduler& operator=(Scheduler&&) noexcept = default;
-
-        template <typename T, typename... Args>
-            requires std::derived_from<T, ISystem>
-        T& add_system(Args&&... args);
-
-        /// @brief Runs every system in insertion order. After each system, the commands it recorded
-        /// are applied, so the next system sees a consistent world. The buffer is empty when this returns.
-        void update(Registry& registry, float delta_seconds);
-
-    private:
-        std::vector<std::unique_ptr<ISystem>> systems_;
-        CommandBuffer commands_;
-    };
+class Scheduler {
+public:
+    Scheduler() = default;
+    Scheduler(const Scheduler&) = delete;
+    Scheduler& operator=(const Scheduler&) = delete;
+    Scheduler(Scheduler&&) noexcept = default;
+    Scheduler& operator=(Scheduler&&) noexcept = default;
 
     template <typename T, typename... Args>
-            requires std::derived_from<T, ISystem>
-    inline T &Scheduler::add_system(Args &&...args)
-    {
-        auto system = std::make_unique<T>(std::forward<Args>(args)...);
-        T& ref = *system;
+        requires std::derived_from<T, ISystem>
+    T& add_system(Args&&... args);
 
-        systems_.push_back(std::move(system));
+    /// @brief Runs every system in insertion order. After each system, the commands it recorded
+    /// are applied, so the next system sees a consistent world. The buffer is empty when this
+    /// returns.
+    void update(Registry& registry, float delta_seconds);
 
-        return ref;
-    }
+private:
+    std::vector<std::unique_ptr<ISystem>> systems_;
+    CommandBuffer commands_;
+};
 
+template <typename T, typename... Args>
+    requires std::derived_from<T, ISystem>
+inline T& Scheduler::add_system(Args&&... args)
+{
+    auto system = std::make_unique<T>(std::forward<Args>(args)...);
+    T& ref = *system;
+
+    systems_.push_back(std::move(system));
+
+    return ref;
 }
+
+} // namespace ecs

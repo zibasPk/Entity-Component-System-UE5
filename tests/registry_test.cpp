@@ -1,9 +1,9 @@
-#include <gtest/gtest.h>
-
 #include "ecs/component_type_id.hpp"
 #include "ecs/constants.hpp"
 #include "ecs/registry.hpp"
 #include "ecs/types.hpp"
+
+#include <gtest/gtest.h>
 
 #include <utility>
 #include <vector>
@@ -36,7 +36,8 @@ struct Dummy {
 // registration once per N in the sequence, tallying successes and refusals.
 template <int... Is>
 void register_dummies(ecs::Registry& registry, int& registered, int& refused,
-                      std::integer_sequence<int, Is...>) {
+                      std::integer_sequence<int, Is...>)
+{
     ((registry.register_component<Dummy<Is>>().has_value() ? ++registered : ++refused), ...);
 }
 
@@ -49,13 +50,13 @@ protected:
     ecs::Registry registry_;
 };
 
-}  // namespace
-
+} // namespace
 
 // ---------------------------------------------------------------- registration
 
-TEST_F(RegistryTest, RegisterComponentAssignsDenseIndicesInOrder) {
-    const std::optional<ecs::ComponentIndex> first  = registry_.register_component<Position>();
+TEST_F(RegistryTest, RegisterComponentAssignsDenseIndicesInOrder)
+{
+    const std::optional<ecs::ComponentIndex> first = registry_.register_component<Position>();
     const std::optional<ecs::ComponentIndex> second = registry_.register_component<Velocity>();
 
     ASSERT_TRUE(first.has_value());
@@ -66,7 +67,8 @@ TEST_F(RegistryTest, RegisterComponentAssignsDenseIndicesInOrder) {
 
 // Idempotent on purpose: a system can register the components it needs during
 // its own init without caring whether another system got there first.
-TEST_F(RegistryTest, RegisterComponentIsIdempotent) {
+TEST_F(RegistryTest, RegisterComponentIsIdempotent)
+{
     const std::optional<ecs::ComponentIndex> first = registry_.register_component<Position>();
     ASSERT_TRUE(first.has_value());
 
@@ -81,7 +83,8 @@ TEST_F(RegistryTest, RegisterComponentIsIdempotent) {
     EXPECT_EQ(*next, 1u);
 }
 
-TEST_F(RegistryTest, LookupsFindNothingBeforeRegistration) {
+TEST_F(RegistryTest, LookupsFindNothingBeforeRegistration)
+{
     EXPECT_FALSE(registry_.find_index<Position>().has_value());
     EXPECT_FALSE(registry_.find_index(ecs::component_type_id<Position>()).has_value());
     EXPECT_EQ(registry_.find_pool<Position>(), nullptr);
@@ -92,7 +95,8 @@ TEST_F(RegistryTest, LookupsFindNothingBeforeRegistration) {
 
 // The type-id overload is the entry point a deserializer would use: it has an
 // id read from a file and no static type to hand to the template version.
-TEST_F(RegistryTest, FindIndexByTypeIdAgreesWithTheTemplateOverload) {
+TEST_F(RegistryTest, FindIndexByTypeIdAgreesWithTheTemplateOverload)
+{
     ASSERT_TRUE(registry_.register_component<Position>().has_value());
     ASSERT_TRUE(registry_.register_component<Velocity>().has_value());
 
@@ -103,7 +107,8 @@ TEST_F(RegistryTest, FindIndexByTypeIdAgreesWithTheTemplateOverload) {
     EXPECT_FALSE(registry_.find_index(ecs::component_type_id<Health>()).has_value());
 }
 
-TEST_F(RegistryTest, FindPoolReturnsTheCorrectlyTypedPool) {
+TEST_F(RegistryTest, FindPoolReturnsTheCorrectlyTypedPool)
+{
     ASSERT_TRUE(registry_.register_component<Position>().has_value());
     ASSERT_TRUE(registry_.register_component<Velocity>().has_value());
 
@@ -119,7 +124,8 @@ TEST_F(RegistryTest, FindPoolReturnsTheCorrectlyTypedPool) {
 // kMaxComponents is 64 because the planned entity signature is a 64-bit mask:
 // handing out index 64 would mean shifting past the width of that type, which
 // is undefined behaviour rather than a tidy failure. The cap must hold.
-TEST_F(RegistryTest, RegisteringPastMaxComponentsIsRefused) {
+TEST_F(RegistryTest, RegisteringPastMaxComponentsIsRefused)
+{
     int registered = 0;
     int refused = 0;
     register_dummies(registry_, registered, refused,
@@ -133,10 +139,10 @@ TEST_F(RegistryTest, RegisteringPastMaxComponentsIsRefused) {
     EXPECT_EQ(registry_.find_pool<Position>(), nullptr);
 }
 
-
 // ------------------------------------------------------------- add_component
 
-TEST_F(RegistryTest, AddComponentAutoRegistersThePool) {
+TEST_F(RegistryTest, AddComponentAutoRegistersThePool)
+{
     const ecs::Entity entity = registry_.create_entity();
     ASSERT_FALSE(registry_.find_index<Position>().has_value());
 
@@ -151,7 +157,8 @@ TEST_F(RegistryTest, AddComponentAutoRegistersThePool) {
     EXPECT_EQ(*registry_.find_index<Position>(), 0u);
 }
 
-TEST_F(RegistryTest, AddComponentRejectsADuplicate) {
+TEST_F(RegistryTest, AddComponentRejectsADuplicate)
+{
     const ecs::Entity entity = registry_.create_entity();
     ASSERT_NE(registry_.add_component<Position>(entity, Position{1.0f, 1.0f}), nullptr);
 
@@ -166,7 +173,8 @@ TEST_F(RegistryTest, AddComponentRejectsADuplicate) {
 // attach a component that destroy_entity has already swept, permanently
 // occupying that index in the pool's sparse array and blocking the entity that
 // later recycles the index from ever acquiring the same component type.
-TEST_F(RegistryTest, AddComponentRejectsADeadEntity) {
+TEST_F(RegistryTest, AddComponentRejectsADeadEntity)
+{
     const ecs::Entity entity = registry_.create_entity();
     ASSERT_TRUE(registry_.destroy_entity(entity));
 
@@ -174,7 +182,8 @@ TEST_F(RegistryTest, AddComponentRejectsADeadEntity) {
     EXPECT_FALSE(registry_.has_component<Position>(entity));
 }
 
-TEST_F(RegistryTest, AddComponentRejectsInvalidAndStaleHandles) {
+TEST_F(RegistryTest, AddComponentRejectsInvalidAndStaleHandles)
+{
     const ecs::Entity entity = registry_.create_entity();
     ASSERT_NE(registry_.add_component<Position>(entity, Position{1.0f, 1.0f}), nullptr);
 
@@ -185,7 +194,8 @@ TEST_F(RegistryTest, AddComponentRejectsInvalidAndStaleHandles) {
               nullptr);
 }
 
-TEST_F(RegistryTest, AddComponentSupportsSeveralTypesOnOneEntity) {
+TEST_F(RegistryTest, AddComponentSupportsSeveralTypesOnOneEntity)
+{
     const ecs::Entity entity = registry_.create_entity();
 
     ASSERT_NE(registry_.add_component<Position>(entity, Position{1.0f, 2.0f}), nullptr);
@@ -197,10 +207,10 @@ TEST_F(RegistryTest, AddComponentSupportsSeveralTypesOnOneEntity) {
     EXPECT_EQ(registry_.get_component<Health>(entity)->points, 100);
 }
 
-
 // ------------------------------------------------------------- get_component
 
-TEST_F(RegistryTest, GetComponentRoundTripsTheStoredValue) {
+TEST_F(RegistryTest, GetComponentRoundTripsTheStoredValue)
+{
     const ecs::Entity entity = registry_.create_entity();
     Position* added = registry_.add_component<Position>(entity, Position{1.5f, 2.5f});
     ASSERT_NE(added, nullptr);
@@ -208,11 +218,12 @@ TEST_F(RegistryTest, GetComponentRoundTripsTheStoredValue) {
     Position* fetched = registry_.get_component<Position>(entity);
 
     ASSERT_NE(fetched, nullptr);
-    EXPECT_EQ(fetched, added);  // same storage, not a copy
+    EXPECT_EQ(fetched, added); // same storage, not a copy
     EXPECT_FLOAT_EQ(fetched->x, 1.5f);
 }
 
-TEST_F(RegistryTest, GetComponentReturnsAMutableView) {
+TEST_F(RegistryTest, GetComponentReturnsAMutableView)
+{
     const ecs::Entity entity = registry_.create_entity();
     ASSERT_NE(registry_.add_component<Position>(entity, Position{1.0f, 1.0f}), nullptr);
 
@@ -223,7 +234,8 @@ TEST_F(RegistryTest, GetComponentReturnsAMutableView) {
 
 // The non-const overload delegates to the const one through a const_cast, so
 // both must agree about which component they resolve to.
-TEST_F(RegistryTest, ConstAndNonConstGetComponentAgree) {
+TEST_F(RegistryTest, ConstAndNonConstGetComponentAgree)
+{
     const ecs::Entity entity = registry_.create_entity();
     ASSERT_NE(registry_.add_component<Position>(entity, Position{7.0f, 8.0f}), nullptr);
 
@@ -235,16 +247,18 @@ TEST_F(RegistryTest, ConstAndNonConstGetComponentAgree) {
     EXPECT_FLOAT_EQ(read_only->y, 8.0f);
 }
 
-TEST_F(RegistryTest, GetComponentReturnsNullForMissingPoolOrComponent) {
+TEST_F(RegistryTest, GetComponentReturnsNullForMissingPoolOrComponent)
+{
     const ecs::Entity entity = registry_.create_entity();
 
-    EXPECT_EQ(registry_.get_component<Position>(entity), nullptr);  // pool not registered
+    EXPECT_EQ(registry_.get_component<Position>(entity), nullptr); // pool not registered
 
     ASSERT_TRUE(registry_.register_component<Position>().has_value());
-    EXPECT_EQ(registry_.get_component<Position>(entity), nullptr);  // pool empty
+    EXPECT_EQ(registry_.get_component<Position>(entity), nullptr); // pool empty
 }
 
-TEST_F(RegistryTest, GetComponentRejectsDeadAndStaleHandles) {
+TEST_F(RegistryTest, GetComponentRejectsDeadAndStaleHandles)
+{
     const ecs::Entity entity = registry_.create_entity();
     ASSERT_NE(registry_.add_component<Position>(entity, Position{1.0f, 1.0f}), nullptr);
 
@@ -255,10 +269,10 @@ TEST_F(RegistryTest, GetComponentRejectsDeadAndStaleHandles) {
     EXPECT_EQ(registry_.get_component<Position>(entity), nullptr);
 }
 
-
 // ---------------------------------------------- remove_component / has_component
 
-TEST_F(RegistryTest, RemoveComponentDetachesItOnce) {
+TEST_F(RegistryTest, RemoveComponentDetachesItOnce)
+{
     const ecs::Entity entity = registry_.create_entity();
     ASSERT_NE(registry_.add_component<Position>(entity, Position{1.0f, 1.0f}), nullptr);
 
@@ -268,10 +282,11 @@ TEST_F(RegistryTest, RemoveComponentDetachesItOnce) {
     EXPECT_EQ(registry_.get_component<Position>(entity), nullptr);
     EXPECT_EQ(registry_.find_pool<Position>()->size(), 0u);
 
-    EXPECT_FALSE(registry_.remove_component<Position>(entity));  // idempotent-by-failure
+    EXPECT_FALSE(registry_.remove_component<Position>(entity)); // idempotent-by-failure
 }
 
-TEST_F(RegistryTest, RemoveComponentLeavesOtherComponentsAlone) {
+TEST_F(RegistryTest, RemoveComponentLeavesOtherComponentsAlone)
+{
     const ecs::Entity entity = registry_.create_entity();
     ASSERT_NE(registry_.add_component<Position>(entity, Position{1.0f, 2.0f}), nullptr);
     ASSERT_NE(registry_.add_component<Velocity>(entity, Velocity{3.0f, 4.0f}), nullptr);
@@ -283,17 +298,19 @@ TEST_F(RegistryTest, RemoveComponentLeavesOtherComponentsAlone) {
     EXPECT_FLOAT_EQ(registry_.get_component<Velocity>(entity)->dx, 3.0f);
 }
 
-TEST_F(RegistryTest, RemoveComponentRejectsDeadEntitiesAndMissingPools) {
+TEST_F(RegistryTest, RemoveComponentRejectsDeadEntitiesAndMissingPools)
+{
     const ecs::Entity entity = registry_.create_entity();
 
-    EXPECT_FALSE(registry_.remove_component<Position>(entity));  // pool not registered
+    EXPECT_FALSE(registry_.remove_component<Position>(entity)); // pool not registered
 
     ASSERT_NE(registry_.add_component<Position>(entity, Position{1.0f, 1.0f}), nullptr);
     ASSERT_TRUE(registry_.destroy_entity(entity));
-    EXPECT_FALSE(registry_.remove_component<Position>(entity));  // dead entity
+    EXPECT_FALSE(registry_.remove_component<Position>(entity)); // dead entity
 }
 
-TEST_F(RegistryTest, HasComponentTracksAttachment) {
+TEST_F(RegistryTest, HasComponentTracksAttachment)
+{
     const ecs::Entity entity = registry_.create_entity();
 
     EXPECT_FALSE(registry_.has_component<Position>(entity));
@@ -306,16 +323,16 @@ TEST_F(RegistryTest, HasComponentTracksAttachment) {
     EXPECT_FALSE(registry_.has_component<Position>(entity));
 }
 
-
 // ----------------------------------------------------------- entity lifecycle
 
-TEST_F(RegistryTest, IsAliveTracksTheEntityLifecycle) {
+TEST_F(RegistryTest, IsAliveTracksTheEntityLifecycle)
+{
     const ecs::Entity entity = registry_.create_entity();
 
     EXPECT_TRUE(registry_.is_alive(entity));
     EXPECT_TRUE(registry_.destroy_entity(entity));
     EXPECT_FALSE(registry_.is_alive(entity));
-    EXPECT_FALSE(registry_.destroy_entity(entity));  // already gone
+    EXPECT_FALSE(registry_.destroy_entity(entity)); // already gone
     EXPECT_FALSE(registry_.is_alive(ecs::Entity{}));
 }
 
@@ -323,7 +340,8 @@ TEST_F(RegistryTest, IsAliveTracksTheEntityLifecycle) {
 // this is the only coverage of that loop. Checked against pool sizes rather
 // than has_component(), which would short-circuit on the liveness check and
 // pass even if the components were still sitting in their pools.
-TEST_F(RegistryTest, DestroyEntityClearsComponentsFromEveryPool) {
+TEST_F(RegistryTest, DestroyEntityClearsComponentsFromEveryPool)
+{
     const ecs::Entity entity = registry_.create_entity();
     ASSERT_NE(registry_.add_component<Position>(entity, Position{1.0f, 2.0f}), nullptr);
     ASSERT_NE(registry_.add_component<Velocity>(entity, Velocity{3.0f, 4.0f}), nullptr);
@@ -339,7 +357,8 @@ TEST_F(RegistryTest, DestroyEntityClearsComponentsFromEveryPool) {
     EXPECT_EQ(registry_.find_pool<Health>()->size(), 0u);
 }
 
-TEST_F(RegistryTest, DestroyEntityLeavesOtherEntitiesComponentsIntact) {
+TEST_F(RegistryTest, DestroyEntityLeavesOtherEntitiesComponentsIntact)
+{
     const ecs::Entity keep = registry_.create_entity();
     const ecs::Entity drop = registry_.create_entity();
     ASSERT_NE(registry_.add_component<Position>(keep, Position{1.0f, 1.0f}), nullptr);
@@ -357,7 +376,8 @@ TEST_F(RegistryTest, DestroyEntityLeavesOtherEntitiesComponentsIntact) {
 // consider the index occupied, and SparseSet::insert -- which compares indices
 // without regard to generation -- would refuse the recycled entity's component
 // forever.
-TEST_F(RegistryTest, RecycledIndexCanTakeAFreshComponent) {
+TEST_F(RegistryTest, RecycledIndexCanTakeAFreshComponent)
+{
     const ecs::Entity first = registry_.create_entity();
     ASSERT_NE(registry_.add_component<Position>(first, Position{1.0f, 1.0f}), nullptr);
     ASSERT_TRUE(registry_.destroy_entity(first));
@@ -371,10 +391,11 @@ TEST_F(RegistryTest, RecycledIndexCanTakeAFreshComponent) {
     ASSERT_NE(added, nullptr);
     EXPECT_FLOAT_EQ(added->x, 5.0f);
     EXPECT_FLOAT_EQ(registry_.get_component<Position>(recycled)->y, 6.0f);
-    EXPECT_EQ(registry_.get_component<Position>(first), nullptr);  // old handle stays dead
+    EXPECT_EQ(registry_.get_component<Position>(first), nullptr); // old handle stays dead
 }
 
-TEST_F(RegistryTest, ManyEntitiesKeepTheirOwnComponents) {
+TEST_F(RegistryTest, ManyEntitiesKeepTheirOwnComponents)
+{
     constexpr int kCount = 64;
     std::vector<ecs::Entity> entities;
     entities.reserve(kCount);

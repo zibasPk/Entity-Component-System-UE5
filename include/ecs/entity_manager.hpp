@@ -1,37 +1,37 @@
 #pragma once
-#include <vector>
-#include <stack>
 #include <cstdint>
-#include "types.hpp"
+#include <stack>
+#include <vector>
+
 #include "constants.hpp"
+#include "types.hpp"
 
 namespace ecs {
-    struct RecordSlot {
-        Generation generation;
-        bool is_alive;
-    };
+struct RecordSlot {
+    Generation generation;
+    bool is_alive;
+};
 
-    class EntityManager {
-        public:
+class EntityManager {
+public:
+    // todo: implement copy and move operators
 
-            //todo: implement copy and move operators
+    // disables copy and move
+    EntityManager(const EntityManager&) = delete;
+    EntityManager& operator=(const EntityManager&) = delete;
+    EntityManager(EntityManager&&) = delete;
+    EntityManager& operator=(EntityManager&&) = delete;
 
-            // disables copy and move
-            EntityManager(const EntityManager&) = delete;
-            EntityManager& operator=(const EntityManager&) = delete;
-            EntityManager(EntityManager&&) = delete;
-            EntityManager& operator=(EntityManager&&) = delete;
+    EntityManager();
 
-            EntityManager();
+    std::uint32_t alive_count() const noexcept;
+    bool is_alive(Entity to_check) const noexcept;
+    Entity create_entity();
+    bool destroy_entity(Entity to_destroy);
 
-            std::uint32_t alive_count() const noexcept;
-            bool is_alive(Entity to_check) const noexcept;
-            Entity create_entity();
-            bool destroy_entity(Entity to_destroy);
-        
-        private:
-            std::uint32_t alive_count_ = 0;
-            std::vector<RecordSlot> entity_records_;
-            std::stack<EntityIndex> free_indices_;
-    };
-}
+private:
+    std::uint32_t alive_count_ = 0;
+    std::vector<RecordSlot> entity_records_;
+    std::stack<EntityIndex> free_indices_;
+};
+} // namespace ecs
