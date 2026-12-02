@@ -2,6 +2,7 @@
 #include <ecs/registry.hpp>
 #include <ecs/scheduler.hpp>
 #include <ecs/system_base.hpp>
+#include <ecs/types.hpp>
 #include <ecs/view.hpp>
 
 #include <cmath>

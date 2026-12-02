@@ -35,13 +35,9 @@ add_executable(ecs_tests
 
 target_link_libraries(ecs_tests PRIVATE
     ecs
+    ecs_warnings
     GTest::gtest_main  # googletest plus a main()
     GTest::gmock       # matchers: HasSubstr, ElementsAre, ...
-)
-
-target_compile_options(ecs_tests PRIVATE
-    $<$<CXX_COMPILER_ID:MSVC>:/W4>
-    $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-Wall;-Wextra>
 )
 
 # Registers every TEST() with CTest individually, so `ctest` reports them

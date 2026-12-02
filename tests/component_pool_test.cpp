@@ -1,6 +1,6 @@
-#include "ecs/component_pool.hpp"
-#include "ecs/component_type_id.hpp"
-#include "ecs/types.hpp"
+#include <ecs/component_pool.hpp>
+#include <ecs/component_type_id.hpp>
+#include <ecs/types.hpp>
 
 #include <gtest/gtest.h>
 

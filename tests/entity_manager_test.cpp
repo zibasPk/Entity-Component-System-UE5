@@ -1,9 +1,10 @@
-#include "ecs/constants.hpp"
-#include "ecs/entity_manager.hpp"
-#include "ecs/types.hpp"
+#include <ecs/constants.hpp>
+#include <ecs/entity_manager.hpp>
+#include <ecs/types.hpp>
 
 #include <gtest/gtest.h>
 
+#include <cstdint>
 #include <vector>
 
 namespace {

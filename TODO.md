@@ -13,6 +13,8 @@ Legend: `[x]` done, `[~]` in progress, `[ ]` not started.
 ### Build & tests
 - [x] CMake static library target `ecs` (C++20, `/W4` / `-Wall -Wextra -Wpedantic`)
 - [x] GoogleTest via `FetchContent`, pinned tag + `URL_HASH`, `gtest_discover_tests`
+- [x] Shared `ecs_warnings` INTERFACE target linked by library, example and tests;
+      warnings are errors when top-level (`ECS_WARNINGS_AS_ERRORS`)
 - [x] Test suites: `SparseSet`, `EntityManager`, `ComponentTypeId`, `ComponentPool`
       (incl. move-only / non-trivial types), `Registry`, `View`
 
@@ -99,14 +101,13 @@ Legend: `[x]` done, `[~]` in progress, `[ ]` not started.
 ### 2.7 Housekeeping
 - [x] Move the `static_assert`s marked `//todo: move in a test file` from
       `component_type_id.hpp` into `tests/component_type_id_test.cpp`
-- [ ] `component_pool.hpp`: include `<optional>` and `<span>` directly (headers must be
-      self-contained, currently relies on `sparse_set.hpp`)
+- [x] Every header directly includes what it uses (no reliance on another header's includes)
 - [x] Remove unused includes (`<iostream>` in `entity_manager.cpp`, `<utility>` in
       `view.hpp`, `registry.hpp` in `scheduler.cpp`; `constants.hpp` moved from
       `entity_manager.hpp` to the `.cpp` that uses it)
-- [ ] Add missing direct includes: `<utility>` in `registry.hpp` (`std::as_const`,
-      `std::forward`), `command_buffer.hpp` in `scheduler_test.cpp` (uses `context.commands`)
-- [ ] Consistent include style (`<ecs/...>` vs `"ecs/..."` vs `"types.hpp"`)
+- [ ] Add missing direct include: `command_buffer.hpp` in `scheduler_test.cpp` (uses
+      `context.commands`)
+- [x] Consistent include style (`<ecs/...>` everywhere)
 - [x] Update `README.md` (still says there are no sources/build config; no `docs/` folder yet)
 - [x] Typos: "assingment" (`component_pool.hpp`), "registrys'" (`types.hpp`)
 - [x] Comment cleanup: removed empty `@param`/`@tparam` tags, comments that restated the

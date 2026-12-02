@@ -1,7 +1,9 @@
 #pragma once
 
-#include "ecs/types.hpp"
+#include <ecs/types.hpp>
 
+#include <cstddef>
+#include <cstdint>
 #include <string_view>
 #include <type_traits>
 

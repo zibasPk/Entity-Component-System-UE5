@@ -1,6 +1,6 @@
-#include "ecs/entity_manager.hpp"
+#include <ecs/entity_manager.hpp>
 
-#include "ecs/constants.hpp"
+#include <ecs/constants.hpp>
 
 namespace ecs {
 EntityManager::EntityManager()

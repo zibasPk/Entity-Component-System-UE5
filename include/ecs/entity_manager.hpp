@@ -1,9 +1,9 @@
 #pragma once
+#include <ecs/types.hpp>
+
 #include <cstdint>
 #include <stack>
 #include <vector>
-
-#include "types.hpp"
 
 namespace ecs {
 struct RecordSlot {

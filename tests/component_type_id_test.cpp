@@ -1,7 +1,9 @@
-#include "ecs/component_type_id.hpp"
+#include <ecs/component_type_id.hpp>
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
+
+#include <string>
 
 namespace {
 

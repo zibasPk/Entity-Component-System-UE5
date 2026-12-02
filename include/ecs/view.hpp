@@ -1,5 +1,6 @@
 #pragma once
 #include <ecs/component_pool.hpp>
+#include <ecs/component_pool_base.hpp>
 #include <ecs/types.hpp>
 
 #include <algorithm>

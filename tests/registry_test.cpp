@@ -1,10 +1,12 @@
-#include "ecs/component_type_id.hpp"
-#include "ecs/constants.hpp"
-#include "ecs/registry.hpp"
-#include "ecs/types.hpp"
+#include <ecs/component_type_id.hpp>
+#include <ecs/constants.hpp>
+#include <ecs/registry.hpp>
+#include <ecs/types.hpp>
 
 #include <gtest/gtest.h>
 
+#include <cstddef>
+#include <optional>
 #include <utility>
 #include <vector>
 

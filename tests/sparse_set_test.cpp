@@ -1,8 +1,10 @@
-#include "ecs/constants.hpp"
-#include "ecs/sparse_set.hpp"
-#include "ecs/types.hpp"
+#include <ecs/constants.hpp>
+#include <ecs/sparse_set.hpp>
+#include <ecs/types.hpp>
 
 #include <gtest/gtest.h>
+
+#include <span>
 
 namespace {
 

@@ -5,7 +5,10 @@
 #include <ecs/sparse_set.hpp>
 #include <ecs/types.hpp>
 
+#include <cstddef>
 #include <memory>
+#include <optional>
+#include <span>
 #include <type_traits>
 #include <utility>
 #include <vector>
