@@ -93,8 +93,8 @@ TEST_F(RegistryTest, LookupsFindNothingBeforeRegistration)
     EXPECT_EQ(const_registry.find_pool<Position>(), nullptr);
 }
 
-// The type-id overload is the entry point a deserializer would use: it has an
-// id read from a file and no static type to hand to the template version.
+// find_index<T>() forwards to the type-id overload, so both must resolve to the
+// same pool.
 TEST_F(RegistryTest, FindIndexByTypeIdAgreesWithTheTemplateOverload)
 {
     ASSERT_TRUE(registry_.register_component<Position>().has_value());
@@ -121,9 +121,8 @@ TEST_F(RegistryTest, FindPoolReturnsTheCorrectlyTypedPool)
     EXPECT_EQ(velocities->type_id(), ecs::component_type_id<Velocity>());
 }
 
-// kMaxComponents is 64 because the planned entity signature is a 64-bit mask:
-// handing out index 64 would mean shifting past the width of that type, which
-// is undefined behaviour rather than a tidy failure. The cap must hold.
+// Past kMaxComponents, register_component must refuse new types instead of
+// growing, and a refused type must never resolve to someone else's pool.
 TEST_F(RegistryTest, RegisteringPastMaxComponentsIsRefused)
 {
     int registered = 0;

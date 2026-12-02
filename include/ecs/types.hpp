@@ -4,9 +4,8 @@
 
 namespace ecs {
 
-using ComponentTypeId = std::uint64_t; // stable, name-derived hash
-using ComponentIndex =
-    std::uint32_t; // slot in the registrys' component pools collection, < kMaxComponents
+using ComponentTypeId = std::uint64_t; // hash of the type name, see component_type_id()
+using ComponentIndex = std::uint32_t;  // position of a pool in the Registry, < kMaxComponents
 using EntityIndex = std::uint32_t;
 using Generation = std::uint32_t;
 

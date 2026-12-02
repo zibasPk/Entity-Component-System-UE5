@@ -22,9 +22,6 @@ constexpr ComponentTypeId fnv1a_64(std::string_view text) noexcept
     return hash;
 }
 
-// todo: move in a test file
-static_assert(fnv1a_64("a") == 0xaf63dc4c8601ec8cull);
-
 namespace detail {
 template <typename T>
 constexpr std::string_view raw_type_name() noexcept
@@ -62,17 +59,12 @@ constexpr std::string_view type_name() noexcept
                       raw.size() - detail::kNamePrefixLength - detail::kNameSuffixLength);
 }
 
-static_assert(type_name<double>() == "double");
-static_assert(type_name<const double&>() == "double");
-
 /// @brief A component's identity is a hash of its fully qualified type name. Two types with the
 /// same name are treated as the same component.
-/// - Don't declare component types in an anonymous namespace. Types with the same name in different
-/// .cpp files would share a pool (undefined behaviour).
-/// - IDs are only stable within one compiler (MSVC, GCC and Clang format type names differently).
-/// Don't serialize them.
-/// @tparam T
-/// @return
+/// - Don't declare component types in an anonymous namespace. Types with the same name in
+///   different .cpp files would share a pool (undefined behaviour).
+/// - IDs are only stable within one compiler (MSVC, GCC and Clang format type names
+///   differently). Don't serialize them.
 template <typename T>
 constexpr ComponentTypeId component_type_id() noexcept
 {
@@ -80,9 +72,5 @@ constexpr ComponentTypeId component_type_id() noexcept
     auto id = fnv1a_64(type);
     return id;
 }
-
-// todo: move in a test file
-static_assert(component_type_id<double>() != component_type_id<float>());
-static_assert(component_type_id<double>() == component_type_id<const double&>());
 
 } // namespace ecs

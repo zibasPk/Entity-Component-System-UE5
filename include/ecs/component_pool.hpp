@@ -18,7 +18,7 @@ class ComponentPool : public IComponentPool {
     static_assert(std::is_nothrow_destructible_v<T>,
                   "Component types must support non-throwing destruction.");
     static_assert(std::is_nothrow_move_assignable_v<T>,
-                  "Component types must support non-throwing move assingment.");
+                  "Component types must support non-throwing move assignment.");
 
 public:
     template <typename... Args>
@@ -27,15 +27,13 @@ public:
     const T* try_get(Entity entity) const noexcept;
     ComponentTypeId type_id() const noexcept override;
     /// @brief Erases the given entity from the pool
-    /// @param entity
     /// @return true if removed, false if nothing to remove
     bool erase(Entity entity) noexcept override;
     bool contains(Entity entity) const noexcept override;
     std::size_t size() const noexcept;
     bool is_empty() const noexcept;
-    std::span<const Entity>
-    entities() const noexcept override; // forwards to entity_set_.entities()
-    std::span<T> components() noexcept; // { components_.data(), components_.size() }
+    std::span<const Entity> entities() const noexcept override;
+    std::span<T> components() noexcept;
     std::span<const T> components() const noexcept;
 
 private:

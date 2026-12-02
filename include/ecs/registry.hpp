@@ -19,14 +19,13 @@ public:
     bool destroy_entity(Entity entity);
     bool is_alive(Entity entity) const noexcept;
 
-    /// @brief Adds an entry in component_pools_ for component T if not already present or full
-    /// @tparam T
-    /// @return Index of component pool of type T in the component_pools_ vector
+    /// @brief Creates the pool for T if it doesn't exist yet. Safe to call more than once.
+    /// @return the index of T's pool, or std::nullopt if T is new and kMaxComponents pools
+    /// already exist
     template <typename T>
     std::optional<ComponentIndex> register_component();
 
     /// @brief Finds the position of the given component pool in the component_pools_ vector
-    /// @tparam T
     /// @return the position of the component type in the component_pools_ vector, nullopt if not
     /// found
     template <typename T>
@@ -51,8 +50,6 @@ public:
     template <typename T>
     const T* get_component(Entity entity) const noexcept;
     /// @brief Removes a component from an entity
-    /// @tparam T
-    /// @param entity
     /// @return true if removed, false if nothing to remove
     template <typename T>
     bool remove_component(Entity entity) noexcept;

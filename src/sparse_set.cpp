@@ -11,14 +11,14 @@ ecs::SparseSet::SparseSet()
 
 bool ecs::SparseSet::insert(Entity to_insert)
 {
-    if (!to_insert.is_valid()) // entity handle validity
+    if (!to_insert.is_valid())
         return false;
 
-    if (to_insert.index >= kMaxEntities) // out of possible index bounds
+    if (to_insert.index >= kMaxEntities)
         return false;
 
-    if (is_valid_sparse(to_insert.index)) // check if there already is a active index (indipendetly
-                                          // from the generation)
+    // Rejects an occupied index whatever its generation (see sparse_set_test.cpp).
+    if (is_valid_sparse(to_insert.index))
         return false;
 
     dense_.push_back(to_insert);
@@ -37,9 +37,9 @@ bool ecs::SparseSet::erase(Entity to_erase) noexcept
 
     std::uint32_t dense_index_to_erase = sparse_[to_erase.index];
 
-    if (dense_index_to_erase == dense_.size() - 1) { // if its the last element we simply remove it
+    if (dense_index_to_erase == dense_.size() - 1) {
         dense_.pop_back();
-    } else { // if its not the last we move the last element in its position
+    } else { // swap-and-pop: move the last entry into the hole and remap its sparse slot
         Entity& last_in_dense = dense_[dense_.size() - 1];
         dense_[dense_index_to_erase] = std::move(last_in_dense);
         auto last_in_dense_idx = last_in_dense.index;
@@ -63,7 +63,7 @@ bool ecs::SparseSet::is_empty() const noexcept
 
 bool ecs::SparseSet::is_valid_sparse(std::uint32_t index) const noexcept
 {
-    if (index >= sparse_.size()) // check if sparse bounds
+    if (index >= sparse_.size())
         return false;
 
     std::uint32_t dense_index = sparse_[index];

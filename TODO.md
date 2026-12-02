@@ -70,7 +70,7 @@ Legend: `[x]` done, `[~]` in progress, `[ ]` not started.
       `detail::ICommand` commands in `commands.hpp`
 - [x] Scheduler owns the buffer and applies it after each system
 - [x] Tests: `tests/command_buffer_test.cpp` + command buffer section of `scheduler_test.cpp`
-- [ ] Shorten the `View::each` doc comment rules and point to `CommandBuffer`
+- [x] Shorten the `View::each` doc comment rules and point to `CommandBuffer`
 - [ ] Use the buffer in `examples/main.cpp` (e.g. destroy entities past some `x`)
 - [ ] Later, only if a benchmark asks: fewer allocations (byte arena instead of one
       `unique_ptr` per command), double-buffered `apply` to keep capacity
@@ -84,8 +84,8 @@ Legend: `[x]` done, `[~]` in progress, `[ ]` not started.
 - [ ] Optional: component added/removed callbacks (useful to sync with UE actors)
 
 ### 2.5 Ownership semantics
-- [ ] Resolve the `//todo: implement copy and move operators` in `SparseSet` and
-      `EntityManager`; decide whether `Registry` should be movable (a UE subsystem
+- [ ] Implement move operations for `SparseSet` and `EntityManager` (both currently
+      delete copy and move); decide whether `Registry` should be movable (a UE subsystem
       will own it, so movable-but-not-copyable is a reasonable target)
 
 ### 2.6 Configuration & error policy
@@ -97,14 +97,20 @@ Legend: `[x]` done, `[~]` in progress, `[ ]` not started.
 - [ ] Replace raw `assert` with an `ECS_ASSERT` macro so the UE module can map it to `check()`
 
 ### 2.7 Housekeeping
-- [ ] Move the `static_assert`s marked `//todo: move in a test file` from
+- [x] Move the `static_assert`s marked `//todo: move in a test file` from
       `component_type_id.hpp` into `tests/component_type_id_test.cpp`
 - [ ] `component_pool.hpp`: include `<optional>` and `<span>` directly (headers must be
       self-contained, currently relies on `sparse_set.hpp`)
-- [ ] Remove unused `<iostream>` in `src/entity_manager.cpp`
+- [x] Remove unused includes (`<iostream>` in `entity_manager.cpp`, `<utility>` in
+      `view.hpp`, `registry.hpp` in `scheduler.cpp`; `constants.hpp` moved from
+      `entity_manager.hpp` to the `.cpp` that uses it)
+- [ ] Add missing direct includes: `<utility>` in `registry.hpp` (`std::as_const`,
+      `std::forward`), `command_buffer.hpp` in `scheduler_test.cpp` (uses `context.commands`)
 - [ ] Consistent include style (`<ecs/...>` vs `"ecs/..."` vs `"types.hpp"`)
-- [ ] Update `README.md` (still says there are no sources/build config; no `docs/` folder yet)
-- [ ] Typos: "assingment" (`component_pool.hpp`), "registrys'" (`types.hpp`)
+- [x] Update `README.md` (still says there are no sources/build config; no `docs/` folder yet)
+- [x] Typos: "assingment" (`component_pool.hpp`), "registrys'" (`types.hpp`)
+- [x] Comment cleanup: removed empty `@param`/`@tparam` tags, comments that restated the
+      code, dead code, and the scaffold `include/ecs/README.md`; fixed outdated comments
 - [ ] Test generation exhaustion and the `kMaxEntities` / `kMaxComponents` limits
 
 ### 2.8 Performance (once features are stable)

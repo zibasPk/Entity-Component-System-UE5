@@ -11,8 +11,6 @@ namespace ecs {
 class SparseSet {
 
 public:
-    // todo: implement copy and move operators
-
     // disables copy and move
     SparseSet(const SparseSet&) = delete;
     SparseSet& operator=(const SparseSet&) = delete;
@@ -26,9 +24,7 @@ public:
     bool is_empty() const noexcept;
     bool is_valid_sparse(std::uint32_t index) const noexcept;
 
-    /// @brief checks input if entity index is in sparse vector bounds and returns the corresponding
-    /// dense index if it exists
-    /// @param entity
+    /// @brief Finds where this exact entity (index and generation) is stored in the dense array.
     /// @return std::nullopt if the exact entity (index, generation) isn't in the dense set,
     /// otherwise the dense index
     std::optional<std::size_t> index_of(Entity entity) const noexcept;

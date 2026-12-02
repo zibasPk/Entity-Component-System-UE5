@@ -3,7 +3,6 @@
 #include <stack>
 #include <vector>
 
-#include "constants.hpp"
 #include "types.hpp"
 
 namespace ecs {
@@ -14,8 +13,6 @@ struct RecordSlot {
 
 class EntityManager {
 public:
-    // todo: implement copy and move operators
-
     // disables copy and move
     EntityManager(const EntityManager&) = delete;
     EntityManager& operator=(const EntityManager&) = delete;

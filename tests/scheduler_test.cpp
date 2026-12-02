@@ -30,8 +30,7 @@ using scheduler_test::Position;
 // ------------------------------------------------------------- test systems
 
 // Appends its name to a shared log on every update, so tests can check the
-// order systems ran in. The log is held by pointer, not reference, so the
-// class stays assignable.
+// order systems ran in.
 class LoggingSystem : public ecs::ISystem {
 public:
     LoggingSystem(std::vector<std::string>& log, std::string name)

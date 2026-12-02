@@ -6,13 +6,11 @@
 #include <cstddef>
 #include <span>
 #include <tuple>
-#include <utility>
 
 namespace ecs {
 /// @brief A view captures the pools that exist when it is created. If a component type has never
 /// been registered at that point, the view stays empty even after components of that type are
 /// added. Create views right before using them.
-/// @tparam ...Ts
 template <typename... Ts>
 class View {
     static_assert(sizeof...(Ts) > 0, "A view must name at least one component type.");
@@ -20,25 +18,23 @@ class View {
 public:
     explicit View(ComponentPool<Ts>*... pools) noexcept : pools_{pools...} {}
 
-    /// @brief Applies a callback to each entity in the view that has all the components specified
-    /// by the view.
-    /// - Allowed: creating entities, and adding or removing components of types not in this view.
-    /// - For types in this view: only removing them from the current entity, or destroying the
-    ///   current entity.
-    /// - Not allowed: anything else that touches this view's types, such as removing them from
-    ///   other entities or adding them to any entity. Adding can reallocate components_ and leave
-    ///   the references passed to fn pointing at freed memory.
-    /// - Destroying any entity other than the current one counts as "touching this view's types",
-    ///   so it's not allowed. Name it explicitly, because it's the easiest one to do by accident.
+    /// @brief Calls fn(entity, Ts&...) for every entity that has all of the view's components.
+    /// Allowed directly inside fn:
+    /// - creating entities, and adding or removing components of types not in this view;
+    /// - removing this view's components from the current entity, or destroying it.
+    /// Anything else that touches this view's types (destroying another entity, removing them
+    /// from another entity, adding them to any entity) must be recorded in a CommandBuffer and
+    /// applied after the loop. Done directly, an add can reallocate a pool and leave the
+    /// references passed to fn dangling.
     template <typename Fn>
     void each(Fn&& fn) const;
     std::size_t size_hint() const noexcept;
-    /// @brief Checks wether there is any empty component pool in the view
-    /// @return true if at least componentpool is empty, false otherwise
+    /// @return true if one of the view's pools is empty or doesn't exist, so each() visits
+    /// nothing. false doesn't guarantee a visit: the pools may share no entity.
     bool empty() const noexcept;
 
 private:
-    /// @return the pool with the smallest entity list
+    /// @return the pool with the smallest entity list, or nullptr if one of the pools doesn't exist
     const IComponentPool* lead_pool() const noexcept;
     std::tuple<ComponentPool<Ts>*...> pools_;
 };

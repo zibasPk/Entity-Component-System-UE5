@@ -1,6 +1,6 @@
 #include "ecs/entity_manager.hpp"
 
-#include <iostream>
+#include "ecs/constants.hpp"
 
 namespace ecs {
 EntityManager::EntityManager()
@@ -41,11 +41,9 @@ Entity EntityManager::create_entity()
         return new_entity;
     }
 
-    // take the top from the free indices stack
     new_entity.index = free_indices_.top();
     free_indices_.pop();
 
-    // find the record, update its generation and set it to be alive
     RecordSlot& record = entity_records_[new_entity.index];
     record.generation += 1;
     record.is_alive = true;
@@ -57,10 +55,10 @@ Entity EntityManager::create_entity()
 
 bool EntityManager::destroy_entity(Entity to_destroy)
 {
-    // find the record in the records and set it to not alive
     if (is_alive(to_destroy)) {
         RecordSlot& record = entity_records_[to_destroy.index];
-        if (record.generation != kMaxGeneration) // guard for generation exhaustion
+        // At kMaxGeneration the index is retired: reusing it would overflow the generation.
+        if (record.generation != kMaxGeneration)
             free_indices_.push(to_destroy.index);
         record.is_alive = false;
         alive_count_--;
