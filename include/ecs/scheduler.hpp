@@ -1,5 +1,6 @@
 #pragma once
 #include <ecs/command_buffer.hpp>
+#include <ecs/config.hpp>
 #include <ecs/system_base.hpp>
 
 #include <concepts>
@@ -11,7 +12,7 @@ namespace ecs {
 
 class Registry;
 
-class Scheduler {
+class ECS_API Scheduler {
 public:
     Scheduler() = default;
     Scheduler(const Scheduler&) = delete;

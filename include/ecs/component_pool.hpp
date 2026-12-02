@@ -2,6 +2,7 @@
 #pragma once
 #include <ecs/component_pool_base.hpp>
 #include <ecs/component_type_id.hpp>
+#include <ecs/rollback_guard.hpp>
 #include <ecs/sparse_set.hpp>
 #include <ecs/types.hpp>
 
@@ -54,12 +55,11 @@ inline T* ComponentPool<T>::try_emplace(Entity entity, Args&&... args)
     if (!entity_set_.insert(entity))
         return nullptr;
 
-    try {
-        components_.emplace_back(std::forward<Args>(args)...);
-    } catch (...) {
-        entity_set_.erase(entity);
-        throw;
-    }
+    detail::RollbackGuard guard([&]() noexcept { entity_set_.erase(entity); });
+
+    components_.emplace_back(std::forward<Args>(args)...);
+    guard.commit();
+
     return std::addressof(components_.back());
 }
 

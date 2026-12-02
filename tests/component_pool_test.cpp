@@ -5,6 +5,7 @@
 #include <gtest/gtest.h>
 
 #include <memory>
+#include <stdexcept>
 #include <string>
 #include <type_traits>
 
@@ -230,4 +231,48 @@ TEST(ComponentPoolNonTrivial, SupportsHeapAllocatingComponents)
     ASSERT_NE(pool.try_get(kC), nullptr);
     EXPECT_EQ(*pool.try_get(kB), "beta-past-the-small-string-buffer");
     EXPECT_EQ(*pool.try_get(kC), "gamma-past-the-small-string-buffer");
+}
+
+namespace {
+
+// Throws on request. Only the value constructor can throw: the implicit moves
+// stay noexcept, as ComponentPool requires.
+struct ThrowOnRequest {
+    ThrowOnRequest(int initial_value, bool should_throw) : value(initial_value)
+    {
+        if (should_throw)
+            throw std::runtime_error("requested");
+    }
+
+    int value;
+};
+
+} // namespace
+
+TEST(ComponentPoolThrowingConstructor, RollsBackTheEntity)
+{
+    ecs::ComponentPool<ThrowOnRequest> pool;
+    ASSERT_NE(pool.try_emplace(kA, 1, false), nullptr);
+
+    EXPECT_THROW(pool.try_emplace(kB, 2, true), std::runtime_error);
+
+    EXPECT_FALSE(pool.contains(kB));
+    EXPECT_EQ(pool.try_get(kB), nullptr);
+    EXPECT_EQ(pool.size(), 1u);
+    EXPECT_EQ(pool.entities().size(), 1u); // both arrays must stay the same length
+
+    ASSERT_NE(pool.try_get(kA), nullptr);
+    EXPECT_EQ(pool.try_get(kA)->value, 1);
+}
+
+TEST(ComponentPoolThrowingConstructor, SameEntityCanBeEmplacedAfterwards)
+{
+    ecs::ComponentPool<ThrowOnRequest> pool;
+    EXPECT_THROW(pool.try_emplace(kA, 1, true), std::runtime_error);
+
+    ASSERT_NE(pool.try_emplace(kA, 2, false), nullptr);
+    ASSERT_NE(pool.try_get(kA), nullptr);
+    EXPECT_EQ(pool.try_get(kA)->value, 2);
+    EXPECT_EQ(pool.size(), 1u);
+    EXPECT_EQ(pool.entities().size(), 1u);
 }

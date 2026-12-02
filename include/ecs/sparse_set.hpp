@@ -1,4 +1,5 @@
 #pragma once
+#include <ecs/config.hpp>
 #include <ecs/types.hpp>
 
 #include <cstddef>
@@ -10,7 +11,7 @@
 
 namespace ecs {
 
-class SparseSet {
+class ECS_API SparseSet {
 
 public:
     // disables copy and move

@@ -1,5 +1,6 @@
 #pragma once
 #include <ecs/commands.hpp>
+#include <ecs/config.hpp>
 #include <ecs/registry.hpp>
 #include <ecs/types.hpp>
 
@@ -21,7 +22,7 @@ namespace ecs {
 ///   removing from a dead entity, adding a component the entity already has, destroying twice.
 ///   Stale handles are rejected by the generation check.
 /// - After apply() the buffer is empty and can be reused.
-class CommandBuffer {
+class ECS_API CommandBuffer {
 public:
     CommandBuffer() = default;
     CommandBuffer(const CommandBuffer&) = delete;

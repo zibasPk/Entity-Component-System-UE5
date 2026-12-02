@@ -1,4 +1,5 @@
 #pragma once
+#include <ecs/config.hpp>
 #include <ecs/types.hpp>
 
 #include <cstdint>
@@ -11,7 +12,7 @@ struct RecordSlot {
     bool is_alive;
 };
 
-class EntityManager {
+class ECS_API EntityManager {
 public:
     // disables copy and move
     EntityManager(const EntityManager&) = delete;

@@ -2,6 +2,7 @@
 #include <ecs/component_pool.hpp>
 #include <ecs/component_pool_base.hpp>
 #include <ecs/component_type_id.hpp>
+#include <ecs/config.hpp>
 #include <ecs/constants.hpp>
 #include <ecs/entity_manager.hpp>
 #include <ecs/types.hpp>
@@ -14,7 +15,7 @@
 #include <vector>
 
 namespace ecs {
-class Registry {
+class ECS_API Registry {
 public:
     Entity create_entity();
     bool destroy_entity(Entity entity);

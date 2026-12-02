@@ -31,6 +31,7 @@ add_executable(ecs_tests
     view_test.cpp
     scheduler_test.cpp
     command_buffer_test.cpp
+    rollback_guard_test.cpp
 )
 
 target_link_libraries(ecs_tests PRIVATE

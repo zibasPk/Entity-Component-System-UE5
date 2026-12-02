@@ -93,9 +93,8 @@ Legend: `[x]` done, `[~]` in progress, `[ ]` not started.
 ### 2.6 Configuration & error policy
 - [ ] Make capacity a runtime/constructor parameter instead of `kMaxEntities`
       (each `SparseSet` currently allocates `kMaxEntities` slots per pool)
-- [ ] Exception policy: UE builds with exceptions **disabled** by default. Either keep
-      `try/catch` behind a macro (e.g. `ECS_EXCEPTIONS`) or document that the module
-      must set `bEnableExceptions = true`
+- [x] Exception policy: the core has no `try/catch`, so it compiles with exceptions disabled
+      (the UE default). Rollback uses `detail::RollbackGuard`
 - [ ] Replace raw `assert` with an `ECS_ASSERT` macro so the UE module can map it to `check()`
 
 ### 2.7 Housekeeping
@@ -105,7 +104,7 @@ Legend: `[x]` done, `[~]` in progress, `[ ]` not started.
 - [x] Remove unused includes (`<iostream>` in `entity_manager.cpp`, `<utility>` in
       `view.hpp`, `registry.hpp` in `scheduler.cpp`; `constants.hpp` moved from
       `entity_manager.hpp` to the `.cpp` that uses it)
-- [ ] Add missing direct include: `command_buffer.hpp` in `scheduler_test.cpp` (uses
+- [x] Add missing direct include: `command_buffer.hpp` in `scheduler_test.cpp` (uses
       `context.commands`)
 - [x] Consistent include style (`<ecs/...>` everywhere)
 - [x] Update `README.md` (still says there are no sources/build config; no `docs/` folder yet)
