@@ -1,0 +1,60 @@
+# Project-wide C++ formatting. Editors (VS Code C/C++, Visual Studio, CLion)
+# pick this file up automatically. Options reference:
+# https://clang.llvm.org/docs/ClangFormatStyleOptions.html
+#
+# A UE wrapper module can use Epic's style by putting its own .clang-format in
+# its folder: clang-format uses the nearest file up the directory tree.
+
+BasedOnStyle: LLVM          # well-known preset; only the differences are listed below
+Language: Cpp
+Standard: c++20
+
+# ---------------------------------------------------------------- indentation
+IndentWidth: 4
+UseTab: Never
+ColumnLimit: 100
+NamespaceIndentation: None  # no indent inside namespace { }
+AccessModifierOffset: -4    # public:/private: line up with "class"
+IndentRequiresClause: true  # requires-clause indented under its template line
+LineEnding: LF              # matches .gitattributes / .editorconfig
+
+# --------------------------------------------------------------------- braces
+BreakBeforeBraces: Custom
+BraceWrapping:
+  AfterFunction: true       # function bodies: brace on its own line
+  AfterClass: false
+  AfterStruct: false
+  AfterNamespace: false
+  AfterControlStatement: Never
+  BeforeElse: false
+  BeforeCatch: false
+  SplitEmptyFunction: false
+  SplitEmptyRecord: false
+
+AllowShortFunctionsOnASingleLine: Inline     # one-liners only inside a class body
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortBlocksOnASingleLine: Never
+
+# -------------------------------------------------------------------- spacing
+PointerAlignment: Left      # Registry& registry, not Registry &registry
+ReferenceAlignment: Pointer
+SpaceBeforeParens: ControlStatements   # if (x), but f(x)
+FixNamespaceComments: true  # adds "// namespace ecs" after closing braces
+
+# ---------------------------------------------------------- template / breaks
+AlwaysBreakTemplateDeclarations: Yes   # template <...> on its own line
+BreakConstructorInitializers: BeforeColon
+PackConstructorInitializers: NextLine
+
+# ------------------------------------------------------------------- includes
+# Groups separated by a blank line: <ecs/...>, then test frameworks, then std.
+SortIncludes: CaseSensitive
+IncludeBlocks: Regroup
+IncludeCategories:
+  - Regex: '^[<"]ecs/'
+    Priority: 1
+  - Regex: '^<(gtest|gmock)/'
+    Priority: 2
+  - Regex: '^<.*>'
+    Priority: 3
