@@ -71,7 +71,7 @@ Legend: `[x]` done, `[~]` in progress, `[ ]` not started.
 - [x] Scheduler owns the buffer and applies it after each system
 - [x] Tests: `tests/command_buffer_test.cpp` + command buffer section of `scheduler_test.cpp`
 - [x] Shorten the `View::each` doc comment rules and point to `CommandBuffer`
-- [ ] Use the buffer in `examples/main.cpp` (e.g. destroy entities past some `x`)
+- [x] Use the buffer in `examples/main.cpp` (spawner adds components, despawn destroys out-of-bounds entities)
 - [ ] Later, only if a benchmark asks: fewer allocations (byte arena instead of one
       `unique_ptr` per command), double-buffered `apply` to keep capacity
 
