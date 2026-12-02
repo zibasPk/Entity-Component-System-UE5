@@ -30,6 +30,7 @@ add_executable(ecs_tests
     component_pool_test.cpp
     view_test.cpp
     scheduler_test.cpp
+    command_buffer_test.cpp
 )
 
 target_link_libraries(ecs_tests PRIVATE

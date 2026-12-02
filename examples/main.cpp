@@ -13,12 +13,13 @@ namespace demo {
 
     class MovementSystem : public ecs::ISystem {
         public:
-        void update(ecs::Registry& registry, float delta_seconds) override;
+        void update(const ecs::SystemContext& context) override;
     };
 
-    void MovementSystem::update(ecs::Registry &registry, float delta_seconds)
+    void MovementSystem::update(const ecs::SystemContext& context)
     {
-        auto view = registry.view<Position,Velocity>();
+        const float delta_seconds = context.delta_seconds;
+        auto view = context.registry.view<Position,Velocity>();
         view.each([&](ecs::Entity, Position& position, Velocity& velocity) {
             position.x += velocity.x * delta_seconds;
             position.y += velocity.y * delta_seconds;
@@ -27,12 +28,12 @@ namespace demo {
     
     class PrintSystem : public ecs::ISystem {
         public:
-        void update(ecs::Registry& registry, float delta_seconds) override;
+        void update(const ecs::SystemContext& context) override;
     };
 
-    void PrintSystem::update(ecs::Registry &registry, float /*delta_seconds*/)
+    void PrintSystem::update(const ecs::SystemContext& context)
     {
-        auto view = registry.view<Position>();
+        auto view = context.registry.view<Position>();
         // Entities print in reverse order (2, 1, 0): View::each iterates
         // backwards so that removing the current entity during iteration is safe.
         view.each([&](ecs::Entity entity,const Position& position) {

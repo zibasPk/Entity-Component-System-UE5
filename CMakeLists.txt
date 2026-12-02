@@ -11,6 +11,7 @@ add_library(ecs STATIC
     src/sparse_set.cpp
     src/registry.cpp
     src/scheduler.cpp
+    src/command_buffer.cpp
 )
 
 target_include_directories(ecs PUBLIC

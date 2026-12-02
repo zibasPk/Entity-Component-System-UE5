@@ -49,25 +49,31 @@ Legend: `[x]` done, `[~]` in progress, `[ ]` not started.
 
 ## 2. Core library — remaining work
 
-### 2.1 Scheduler / systems `[~]` (current WIP)
+### 2.1 Scheduler / systems
 - [x] Implement `Scheduler::add_system<T>(Args&&...)` (in the header, it's a template);
       `static_assert` that `T` derives from `ISystem`
 - [x] Implement `Scheduler::update(Registry&, float)` — run systems in insertion order
+- [x] Systems receive a `SystemContext` (registry, command buffer, delta time)
 - [x] `system_base.hpp`: forward-declare `Registry` instead of including `registry.hpp`
-- [ ] Decide copy/move rules for `Scheduler` and `ISystem` (rule of five)
+- [x] Decide copy/move rules for `Scheduler` and `ISystem` (rule of five)
 - [x] `tests/scheduler_test.cpp`: order of execution, delta time forwarding, systems
       see registry changes from earlier systems, `add_system` constraint
 - [ ] Later: enable/disable a system, named phases (e.g. PrePhysics / Update / PostUpdate)
       to map onto UE tick groups
 
 ### 2.2 Example
-- [ ] Write `examples/main.cpp` (a few components + one system + a loop), then turn
+- [x] Write `examples/main.cpp` (a few components + one system + a loop), then turn
       `ECS_BUILD_EXAMPLES` on
 
 ### 2.3 Safe structural changes
-- [ ] Command buffer (deferred create/destroy/add/remove applied after a system or
-      after `each`) — removes most of the "not allowed inside `each`" rules of `View`
-- [ ] Tests for it
+- [x] `CommandBuffer` (deferred destroy/add/remove; `create_entity` stays direct) with
+      `detail::ICommand` commands in `commands.hpp`
+- [x] Scheduler owns the buffer and applies it after each system
+- [x] Tests: `tests/command_buffer_test.cpp` + command buffer section of `scheduler_test.cpp`
+- [ ] Shorten the `View::each` doc comment rules and point to `CommandBuffer`
+- [ ] Use the buffer in `examples/main.cpp` (e.g. destroy entities past some `x`)
+- [ ] Later, only if a benchmark asks: fewer allocations (byte arena instead of one
+      `unique_ptr` per command), double-buffered `apply` to keep capacity
 
 ### 2.4 Registry / View features
 - [ ] `const` view (`view()` on a `const Registry&`, yields `const T&`)

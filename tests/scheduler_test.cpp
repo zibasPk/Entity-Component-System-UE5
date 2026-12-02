@@ -34,7 +34,7 @@ public:
     LoggingSystem(std::vector<std::string>& log, std::string name)
         : log_(&log), name_(std::move(name)) {}
 
-    void update(ecs::Registry&, float) override { log_->push_back(name_); }
+    void update(const ecs::SystemContext&) override { log_->push_back(name_); }
 
 private:
     std::vector<std::string>* log_;
@@ -44,10 +44,10 @@ private:
 // Remembers everything it was called with.
 class RecordingSystem : public ecs::ISystem {
 public:
-    void update(ecs::Registry& registry, float delta_seconds) override {
+    void update(const ecs::SystemContext& context) override {
         ++update_count;
-        last_registry = &registry;
-        deltas.push_back(delta_seconds);
+        last_registry = &context.registry;
+        deltas.push_back(context.delta_seconds);
     }
 
     int update_count = 0;
@@ -58,25 +58,49 @@ public:
 // Creates one entity with a Position on every update.
 class SpawnSystem : public ecs::ISystem {
 public:
-    void update(ecs::Registry& registry, float) override {
-        const ecs::Entity entity = registry.create_entity();
-        EXPECT_NE(registry.add_component<Position>(entity), nullptr);
+    void update(const ecs::SystemContext& context) override {
+        const ecs::Entity entity = context.registry.create_entity();
+        EXPECT_NE(context.registry.add_component<Position>(entity), nullptr);
     }
 };
 
 // Records how many entities have a Position each time it runs.
 class PositionCounter : public ecs::ISystem {
 public:
-    void update(ecs::Registry& registry, float) override {
-        counts.push_back(registry.view<Position>().size_hint());
+    void update(const ecs::SystemContext& context) override {
+        counts.push_back(context.registry.view<Position>().size_hint());
     }
 
     std::vector<std::size_t> counts;
 };
 
+// From inside each(), records a destroy for every entity with a Position.
+// Also remembers how many were still alive right after recording.
+class DestroyAllPositions : public ecs::ISystem {
+public:
+    void update(const ecs::SystemContext& context) override {
+        context.registry.view<Position>().each([&](ecs::Entity entity, Position&) {
+            context.commands.destroy_entity(entity);
+        });
+        alive_after_recording = context.registry.view<Position>().size_hint();
+    }
+
+    std::size_t alive_after_recording = 0;
+};
+
+// Records whether the command buffer was empty when this system started.
+class BufferProbe : public ecs::ISystem {
+public:
+    void update(const ecs::SystemContext& context) override {
+        buffer_was_empty.push_back(context.commands.empty());
+    }
+
+    std::vector<bool> buffer_was_empty;
+};
+
 // Has the right update() signature but does NOT derive from ISystem.
 struct LooksLikeASystem {
-    void update(ecs::Registry&, float) {}
+    void update(const ecs::SystemContext&) {}
 };
 
 // ---------------------------------------------------- compile-time contract
@@ -101,6 +125,13 @@ static_assert(!AddableSystem<LooksLikeASystem>,
 // every TEST_F gets a fresh registry and scheduler.
 class SchedulerTest : public ::testing::Test {
 protected:
+    void spawn_positions(int count) {
+        for (int i = 0; i < count; ++i) {
+            const ecs::Entity entity = registry_.create_entity();
+            ASSERT_NE(registry_.add_component<Position>(entity), nullptr);
+        }
+    }
+
     ecs::Registry registry_;
     ecs::Scheduler scheduler_;
 };
@@ -235,4 +266,46 @@ TEST_F(SchedulerTest, EarlierSystemsSeeChangesFromLaterSystemsOnTheNextUpdate) {
     scheduler_.update(registry_, 0.016f);
 
     EXPECT_THAT(counter.counts, ElementsAre(0u, 1u));
+}
+
+
+// ------------------------------------------------------------ command buffer
+
+TEST_F(SchedulerTest, CommandsAreNotVisibleInsideTheSystemThatRecordedThem) {
+    spawn_positions(3);
+    DestroyAllPositions& destroyer = scheduler_.add_system<DestroyAllPositions>();
+
+    scheduler_.update(registry_, 0.016f);
+
+    EXPECT_EQ(destroyer.alive_after_recording, 3u);
+}
+
+TEST_F(SchedulerTest, CommandsAreAppliedBeforeTheNextSystemRuns) {
+    spawn_positions(3);
+    scheduler_.add_system<DestroyAllPositions>();
+    PositionCounter& counter = scheduler_.add_system<PositionCounter>();
+
+    scheduler_.update(registry_, 0.016f);
+
+    EXPECT_THAT(counter.counts, ElementsAre(0u));
+}
+
+TEST_F(SchedulerTest, CommandsFromTheLastSystemAreAppliedBeforeUpdateReturns) {
+    spawn_positions(3);
+    scheduler_.add_system<DestroyAllPositions>();
+
+    scheduler_.update(registry_, 0.016f);
+
+    EXPECT_TRUE(registry_.view<Position>().empty());
+}
+
+TEST_F(SchedulerTest, EverySystemStartsWithAnEmptyCommandBuffer) {
+    spawn_positions(3);
+    scheduler_.add_system<DestroyAllPositions>();
+    BufferProbe& probe = scheduler_.add_system<BufferProbe>();
+
+    scheduler_.update(registry_, 0.016f);
+    scheduler_.update(registry_, 0.016f);
+
+    EXPECT_THAT(probe.buffer_was_empty, ElementsAre(true, true));
 }
